@@ -1,0 +1,173 @@
+/* Global styles for enhanced modern design */
+
+:root {
+  --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --gradient-success: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+  --gradient-warning: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.08);
+  --shadow-medium: 0 8px 30px rgba(0, 0, 0, 0.12);
+  --shadow-strong: 0 12px 40px rgba(0, 0, 0, 0.15);
+}
+
+/* Toolbar styling */
+ion-toolbar.dashboard-toolbar,
+ion-toolbar.pos-toolbar,
+ion-toolbar.history-toolbar {
+  --background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --color: white;
+  --border-width: 0;
+  --min-height: 56px;
+}
+
+ion-toolbar.dashboard-toolbar ion-title,
+ion-toolbar.pos-toolbar ion-title,
+ion-toolbar.history-toolbar ion-title {
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.logout-btn {
+  --color: white;
+  --padding-start: 8px;
+  --padding-end: 8px;
+}
+
+/* Content background */
+.dashboard-content,
+.pos-content,
+.history-content {
+  --background: linear-gradient(180deg, #f8f9fa 0%, #ffffff 100%);
+}
+
+/* Smooth scrolling */
+ion-content {
+  --offset-top: 0;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--ion-color-light);
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #5568d3 0%, #653a8b 100%);
+}
+
+/* Loading spinner */
+ion-loading {
+  --spinner-color: #667eea;
+  --background: rgba(255, 255, 255, 0.95);
+  --backdrop-opacity: 0.3;
+}
+
+/* Toast messages */
+ion-toast {
+  --border-radius: 12px;
+  --box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+ion-toast.toast-success {
+  --background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+}
+
+ion-toast.toast-error {
+  --background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+/* Animations */
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Apply animations to cards */
+ion-card {
+  animation: scaleIn 0.4s ease-out;
+}
+
+/* Responsive design improvements */
+@media (max-width: 768px) {
+  .dashboard-container,
+  .pos-content,
+  .history-content {
+    padding: 10px;
+  }
+  
+  ion-card {
+    margin: 10px;
+  }
+}
+
+/* Button hover effects */
+ion-button:not([disabled]):hover {
+  opacity: 0.9;
+  transition: all 0.3s ease;
+}
+
+/* Input focus effects */
+ion-item.custom-input:focus-within {
+  --background: #ffffff;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+}
+
+/* Badge styling */
+ion-badge {
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 8px;
+}
+
+ion-badge[color="success"] {
+  background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+}
+
+ion-badge[color="danger"] {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}

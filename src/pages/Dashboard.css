@@ -1,0 +1,205 @@
+.dashboard-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.stat-card {
+  text-align: center;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  position: relative;
+  transition: all 0.3s ease;
+  background: linear-gradient(135deg, var(--ion-color-light) 0%, white 100%);
+}
+
+.stat-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+}
+
+.stat-card ion-card-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 30px 20px;
+}
+
+.stat-icon-container {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+}
+
+.stat-icon {
+  font-size: 36px;
+}
+
+.stat-card h2 {
+  margin: 8px 0;
+  font-size: 28px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.stat-card p {
+  margin: 0;
+  color: var(--ion-color-medium);
+  font-size: 13px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.dashboard-container ion-card {
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  margin-bottom: 20px;
+}
+
+.dashboard-container ion-card-header {
+  padding: 20px 20px 10px 20px;
+}
+
+.dashboard-container ion-card-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ion-color-dark);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dashboard-container ion-list {
+  padding: 0;
+}
+
+.dashboard-container ion-item {
+  --padding-start: 20px;
+  --padding-end: 20px;
+  --min-height: 60px;
+  --border-color: rgba(0, 0, 0, 0.05);
+}
+
+.dashboard-container ion-item h3 {
+  font-weight: 600;
+  color: var(--ion-color-dark);
+  margin: 0 0 4px 0;
+}
+
+.dashboard-container ion-item p {
+  font-size: 13px;
+  color: var(--ion-color-medium);
+  margin: 2px 0;
+}
+
+/* Year Filter Styling */
+.dashboard-container ion-select {
+  --padding-start: 12px;
+  --padding-end: 12px;
+  border: 1px solid var(--ion-color-light-shade);
+  border-radius: 8px;
+  font-weight: 600;
+  min-width: 120px;
+}
+
+/* Chart Container */
+.dashboard-container .recharts-wrapper {
+  margin: 0 auto;
+}
+
+.dashboard-container .recharts-cartesian-grid-horizontal line,
+.dashboard-container .recharts-cartesian-grid-vertical line {
+  opacity: 0.3;
+}
+
+/* Notification Button Styling */
+.notification-btn {
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.notification-btn:hover {
+  transform: scale(1.05);
+}
+
+.notification-btn ion-icon {
+  font-size: 24px;
+}
+
+.notification-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  min-width: 20px;
+  height: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 10px;
+  padding: 0 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  border: 2px solid var(--ion-background-color);
+  animation: badge-pulse 2s ease-in-out infinite;
+}
+
+@keyframes badge-pulse {
+
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .dashboard-container {
+    padding: 10px;
+  }
+
+  .dashboard-container ion-card-header>div {
+    flex-direction: column;
+    align-items: flex-start !important;
+  }
+
+  .dashboard-container ion-select {
+    width: 100%;
+    max-width: 100% !important;
+  }
+
+  .notification-btn ion-icon {
+    font-size: 22px;
+  }
+
+  .notification-badge {
+    min-width: 18px;
+    height: 18px;
+    font-size: 10px;
+  }
+}

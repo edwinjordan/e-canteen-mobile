@@ -10,10 +10,15 @@ import {
   setupIonicReact
 } from '@ionic/react';
 import { IonReactRouter } from '@ionic/react-router';
-import { ellipse, square, triangle } from 'ionicons/icons';
-import Tab1 from './pages/Tab1';
-import Tab2 from './pages/Tab2';
-import Tab3 from './pages/Tab3';
+import { statsChartOutline, cartOutline, timeOutline } from 'ionicons/icons';
+import { useEffect } from 'react';
+import Login from './pages/Login';
+import Dashboard from './pages/Dashboard';
+import POS from './pages/POS';
+import TransactionHistory from './pages/TransactionHistory';
+import { isAuthenticated } from './services/api';
+import { initializeFCM, onMessageListener } from './services/fcmService';
+import { NotificationProvider, useNotifications } from './contexts/NotificationContext';
 
 /* Core CSS required for Ionic components to work properly */
 import '@ionic/react/css/core.css';
@@ -44,44 +49,118 @@ import '@ionic/react/css/palettes/dark.system.css';
 
 /* Theme variables */
 import './theme/variables.css';
+import './theme/custom.css';
 
 setupIonicReact();
 
-const App: React.FC = () => (
-  <IonApp>
-    <IonReactRouter>
-      <IonTabs>
+
+const AppContent: React.FC = () => {
+  const { addNotification } = useNotifications();
+
+  // Initialize FCM when app loads
+  useEffect(() => {
+    const setupFCM = async () => {
+      try {
+        // Register service worker for FCM
+        if ('serviceWorker' in navigator) {
+          const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
+          console.log('Service Worker registered:', registration);
+        }
+
+        // Initialize FCM
+        await initializeFCM();
+
+        // Listen for foreground messages
+        const unsubscribe = onMessageListener((payload) => {
+          console.log('Received foreground message:', payload);
+
+          // Add notification to context
+          if (payload.notification) {
+            addNotification({
+              title: payload.notification.title || 'New Notification',
+              body: payload.notification.body || '',
+              data: payload.data,
+            });
+          }
+        });
+
+        return unsubscribe;
+      } catch (error) {
+        console.error('Error setting up FCM:', error);
+      }
+    };
+
+    setupFCM();
+  }, [addNotification]);
+
+  const PrivateRoute = ({ children, ...rest }: any) => {
+    return (
+      <Route
+        {...rest}
+        render={() => (isAuthenticated() ? children : <Redirect to="/login" />)}
+      />
+    );
+  };
+
+  return (
+    <IonApp>
+      <IonReactRouter>
         <IonRouterOutlet>
-          <Route exact path="/tab1">
-            <Tab1 />
+          {/* Public Routes */}
+          <Route exact path="/login">
+            <Login />
           </Route>
-          <Route exact path="/tab2">
-            <Tab2 />
-          </Route>
-          <Route path="/tab3">
-            <Tab3 />
-          </Route>
+
+          {/* Protected Routes with Tabs */}
+          <PrivateRoute path="/app">
+            <IonTabs>
+              <IonRouterOutlet>
+                <Route exact path="/app/dashboard">
+                  <Dashboard />
+                </Route>
+                <Route exact path="/app/pos">
+                  <POS />
+                </Route>
+                <Route exact path="/app/history">
+                  <TransactionHistory />
+                </Route>
+                <Route exact path="/app">
+                  <Redirect to="/app/dashboard" />
+                </Route>
+              </IonRouterOutlet>
+              <IonTabBar slot="bottom">
+                <IonTabButton tab="dashboard" href="/app/dashboard">
+                  <IonIcon aria-hidden="true" icon={statsChartOutline} />
+                  <IonLabel>Dashboard</IonLabel>
+                </IonTabButton>
+                <IonTabButton tab="pos" href="/app/pos">
+                  <IonIcon aria-hidden="true" icon={cartOutline} />
+                  <IonLabel>Kasir</IonLabel>
+                </IonTabButton>
+                <IonTabButton tab="history" href="/app/history">
+                  <IonIcon aria-hidden="true" icon={timeOutline} />
+                  <IonLabel>Riwayat</IonLabel>
+                </IonTabButton>
+              </IonTabBar>
+            </IonTabs>
+          </PrivateRoute>
+
+          {/* Default Redirect */}
           <Route exact path="/">
-            <Redirect to="/tab1" />
+            <Redirect to={isAuthenticated() ? '/app/dashboard' : '/login'} />
           </Route>
         </IonRouterOutlet>
-        <IonTabBar slot="bottom">
-          <IonTabButton tab="tab1" href="/tab1">
-            <IonIcon aria-hidden="true" icon={triangle} />
-            <IonLabel>Tab 1</IonLabel>
-          </IonTabButton>
-          <IonTabButton tab="tab2" href="/tab2">
-            <IonIcon aria-hidden="true" icon={ellipse} />
-            <IonLabel>Tab 2</IonLabel>
-          </IonTabButton>
-          <IonTabButton tab="tab3" href="/tab3">
-            <IonIcon aria-hidden="true" icon={square} />
-            <IonLabel>Tab 3</IonLabel>
-          </IonTabButton>
-        </IonTabBar>
-      </IonTabs>
-    </IonReactRouter>
-  </IonApp>
-);
+      </IonReactRouter>
+    </IonApp>
+  );
+};
+
+const App: React.FC = () => {
+  return (
+    <NotificationProvider>
+      <AppContent />
+    </NotificationProvider>
+  );
+};
 
 export default App;

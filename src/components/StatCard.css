@@ -1,0 +1,30 @@
+.stat-card {
+  text-align: center;
+}
+
+.stat-card ion-card-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+}
+
+.stat-icon-container {
+  margin-bottom: 12px;
+}
+
+.stat-icon {
+  font-size: 48px;
+}
+
+.stat-card h2 {
+  margin: 8px 0;
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.stat-card p {
+  margin: 0;
+  color: var(--ion-color-medium);
+  font-size: 14px;
+}

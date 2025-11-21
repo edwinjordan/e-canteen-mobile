@@ -1,0 +1,32 @@
+.product-card {
+  cursor: pointer;
+  transition: transform 0.2s;
+  min-height: 120px;
+}
+
+.product-card:hover {
+  transform: scale(1.02);
+}
+
+.product-card ion-card-content {
+  text-align: center;
+  padding: 12px;
+}
+
+.product-card h3 {
+  font-size: 14px;
+  font-weight: bold;
+  margin: 0 0 4px 0;
+}
+
+.product-card p {
+  font-size: 12px;
+  margin: 0;
+  color: var(--ion-color-medium);
+}
+
+.product-price {
+  font-weight: bold;
+  color: var(--ion-color-primary) !important;
+  margin-top: 8px !important;
+}

@@ -1,0 +1,63 @@
+/* Transaction History styles */
+ion-card {
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  margin: 20px;
+}
+
+ion-card-header {
+  padding: 20px;
+}
+
+ion-card-title {
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--ion-color-dark);
+}
+
+ion-list {
+  padding: 0;
+}
+
+ion-item {
+  --padding-start: 20px;
+  --padding-end: 20px;
+  --min-height: 80px;
+  --border-color: rgba(0, 0, 0, 0.05);
+  transition: background 0.2s ease;
+}
+
+ion-item:hover {
+  --background: var(--ion-color-light);
+}
+
+ion-item h2 {
+  font-weight: 700;
+  margin-bottom: 6px;
+  font-size: 16px;
+  color: var(--ion-color-dark);
+}
+
+ion-item h3 {
+  font-weight: 700;
+  margin-top: 8px;
+  font-size: 18px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+ion-item p {
+  font-size: 13px;
+  color: var(--ion-color-medium);
+  margin: 3px 0;
+  font-weight: 500;
+}
+
+ion-badge {
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+}
