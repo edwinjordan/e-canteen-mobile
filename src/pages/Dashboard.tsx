@@ -160,6 +160,38 @@ const Dashboard: React.FC = () => {
         </IonRefresher>
 
         <div className="dashboard-container ion-padding">
+          {/* Year Filter */}
+          <IonCard style={{ marginBottom: '20px' }}>
+            <IonCardContent style={{ padding: '12px 16px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+                <IonText>
+                  <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '600' }}>
+                    <IonIcon icon={statsChartOutline} style={{ marginRight: '8px', verticalAlign: 'middle' }} />
+                    Filter Tahun:
+                  </h3>
+                </IonText>
+                <IonSelect
+                  value={selectedYear}
+                  onIonChange={(e) => setSelectedYear(e.detail.value)}
+                  interface="popover"
+                  placeholder="Pilih Tahun"
+                  style={{
+                    minWidth: '120px',
+                    maxWidth: '150px',
+                    '--padding-start': '12px',
+                    '--padding-end': '12px',
+                  }}
+                >
+                  {yearOptions.map((year) => (
+                    <IonSelectOption key={year} value={year}>
+                      {year}
+                    </IonSelectOption>
+                  ))}
+                </IonSelect>
+              </div>
+            </IonCardContent>
+          </IonCard>
+
           {/* Statistics Cards */}
           <IonGrid>
             <IonRow>
@@ -196,8 +228,8 @@ const Dashboard: React.FC = () => {
                       <IonIcon icon={peopleOutline} className="stat-icon" color="tertiary" />
                     </div>
                     <IonText>
-                      <h2>{stats?.total_customers || 0}</h2>
-                      <p>Total Pelanggan</p>
+                      <h2>{stats?.total_product_customers || 0}</h2>
+                      <p>Total Product Dibeli</p>
                     </IonText>
                   </IonCardContent>
                 </IonCard>
@@ -212,19 +244,6 @@ const Dashboard: React.FC = () => {
                 <IonCardTitle>
                   <IonIcon icon={trendingUpOutline} /> Penjualan Bulanan
                 </IonCardTitle>
-                <IonSelect
-                  value={selectedYear}
-                  onIonChange={(e) => setSelectedYear(e.detail.value)}
-                  interface="popover"
-                  placeholder="Pilih Tahun"
-                  style={{ maxWidth: '150px' }}
-                >
-                  {yearOptions.map((year) => (
-                    <IonSelectOption key={year} value={year}>
-                      {year}
-                    </IonSelectOption>
-                  ))}
-                </IonSelect>
               </div>
             </IonCardHeader>
             <IonCardContent>

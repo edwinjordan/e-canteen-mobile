@@ -3,7 +3,7 @@
  * Handles dashboard statistics and data
  */
 
-import { apiFetch, ApiResponse } from './api';
+import { apiFetch, ApiResponse, getCustomerIdFromToken } from './api';
 
 export interface MonthlySalesData {
   month: number;
@@ -24,6 +24,7 @@ export interface DashboardStats {
   total_sales: number;
   total_transactions: number;
   total_customers: number;
+  total_product_customers: number;
   monthly_sales: MonthlySalesData[];
   top_products: TopProductData[];
 }
@@ -32,7 +33,16 @@ export interface DashboardStats {
  * Get dashboard statistics
  */
 export const getDashboardStats = async (year?: number): Promise<ApiResponse<DashboardStats>> => {
-  const endpoint = year ? `/dashboard/stats?year=${year}` : '/dashboard/stats';
+  // Get customer_id from JWT token
+  const customerId = getCustomerIdFromToken();
+
+  // Build query parameters
+  const params = new URLSearchParams();
+  if (year) params.append('year', year.toString());
+  if (customerId) params.append('customer_id', customerId);
+
+  const endpoint = params.toString() ? `/dashboard/stats?${params.toString()}` : '/dashboard/stats';
+
   return apiFetch<DashboardStats>(endpoint, {
     method: 'GET',
   });

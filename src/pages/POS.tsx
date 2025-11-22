@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   IonContent,
   IonPage,
@@ -17,6 +17,7 @@ import {
 } from '@ionic/react';
 import { addOutline, removeOutline, trashOutline, cartOutline, searchOutline, checkmarkCircleOutline, funnelOutline, chevronDownOutline, chevronUpOutline } from 'ionicons/icons';
 import { createTransaction, TransactionDetail } from '../services/transactionService';
+import { getAllProducts, Product } from '../services/productService';
 import './POS.css';
 
 interface CartItem {
@@ -25,6 +26,7 @@ interface CartItem {
   variant_name: string;
   price: number;
   quantity: number;
+  stock: number;
 }
 
 const POS: React.FC = () => {
@@ -37,56 +39,88 @@ const POS: React.FC = () => {
   const [searchText, setSearchText] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [showFilters, setShowFilters] = useState(false);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<string[]>(['all']);
 
-  // Dummy product data - replace with actual API call
-  const dummyProducts = [
-    { id: 'PRD-015', name: 'Nasi Goreng', category: 'Makanan', variants: [
-      { id: 'var-001', name: 'Pedas', price: 15000, stock: 98 },
-      { id: 'var-002', name: 'Manis', price: 20000, stock: 50 }
-    ]},
-    { id: 'PRD-018', name: 'Nasi Kentang', category: 'Makanan', variants: [
-      { id: 'var-003', name: 'Pedas', price: 15000, stock: 100 },
-      { id: 'var-004', name: 'Manis', price: 20000, stock: 50 }
-    ]},
-    { id: 'PRD-020', name: 'Mie Ayam', category: 'Makanan', variants: [
-      { id: 'var-005', name: 'Reguler', price: 18000, stock: 75 }
-    ]},
-    { id: 'PRD-021', name: 'Es Teh', category: 'Minuman', variants: [
-      { id: 'var-006', name: 'Manis', price: 5000, stock: 120 }
-    ]},
-  ];
+  // Load products from API
+  useEffect(() => {
+    loadProducts();
+  }, []);
 
-  const categories = ['all', 'Makanan', 'Minuman'];
+  const loadProducts = async () => {
+    setLoading(true);
+    try {
+      const response = await getAllProducts();
+      if (!response.error && response.data) {
+        setProducts(response.data);
+        
+        // Extract unique categories
+        const uniqueCategories = ['all', ...new Set(
+          response.data
+            .filter(p => p.category?.category_name)
+            .map(p => p.category!.category_name)
+        )];
+        setCategories(uniqueCategories);
+      }
+    } catch (error) {
+      console.error('Error loading products:', error);
+      setToastMessage('Gagal memuat produk');
+      setToastColor('danger');
+      setShowToast(true);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const addToCart = (productId: string, productName: string, variant: any) => {
-    const existingItem = cart.find((item) => item.product_varian_id === variant.id);
+    const existingItem = cart.find((item) => item.product_varian_id === variant.product_varian_id);
     
     if (existingItem) {
+      if (existingItem.quantity >= variant.product_varian_stock) {
+        setToastMessage('Stok tidak mencukupi');
+        setToastColor('danger');
+        setShowToast(true);
+        return;
+      }
+      
       setCart(
         cart.map((item) =>
-          item.product_varian_id === variant.id
+          item.product_varian_id === variant.product_varian_id
             ? { ...item, quantity: item.quantity + 1 }
             : item
         )
       );
     } else {
+      if (variant.product_varian_stock < 1) {
+        setToastMessage('Produk habis');
+        setToastColor('danger');
+        setShowToast(true);
+        return;
+      }
+      
       setCart([
         ...cart,
         {
-          product_varian_id: variant.id,
+          product_varian_id: variant.product_varian_id,
           product_name: productName,
-          variant_name: variant.name,
-          price: variant.price,
+          variant_name: variant.product_varian_name,
+          price: variant.product_varian_price,
           quantity: 1,
+          stock: variant.product_varian_stock,
         },
       ]);
     }
+    
+    setToastMessage('Produk ditambahkan ke keranjang');
+    setToastColor('success');
+    setShowToast(true);
   };
 
-  const filteredProducts = dummyProducts.filter(product => {
-    const matchesSearch = product.name.toLowerCase().includes(searchText.toLowerCase());
-    const matchesCategory = selectedCategory === 'all' || product.category === selectedCategory;
-    return matchesSearch && matchesCategory;
+  const filteredProducts = products.filter(product => {
+    const matchesSearch = product.product_name.toLowerCase().includes(searchText.toLowerCase());
+    const matchesCategory = selectedCategory === 'all' || product.category?.category_name === selectedCategory;
+    const isActive = product.product_is_active;
+    return matchesSearch && matchesCategory && isActive;
   });
 
   const clearCart = () => {
@@ -97,11 +131,22 @@ const POS: React.FC = () => {
   const updateQuantity = (productVarianId: string, delta: number) => {
     setCart((prevCart) =>
       prevCart
-        .map((item) =>
-          item.product_varian_id === productVarianId
-            ? { ...item, quantity: item.quantity + delta }
-            : item
-        )
+        .map((item) => {
+          if (item.product_varian_id === productVarianId) {
+            const newQty = item.quantity + delta;
+            
+            // Check stock limit
+            if (newQty > item.stock) {
+              setToastMessage('Stok tidak mencukupi');
+              setToastColor('danger');
+              setShowToast(true);
+              return item;
+            }
+            
+            return { ...item, quantity: newQty };
+          }
+          return item;
+        })
         .filter((item) => item.quantity > 0)
     );
   };
@@ -115,12 +160,7 @@ const POS: React.FC = () => {
   };
 
   const calculateTotal = () => {
-    return calculateSubtotal(); // Add discount logic here if needed
-  };
-
-  const calculateChange = () => {
-    const total = calculateTotal();
-    return receivedAmount >= total ? receivedAmount - total : 0;
+    return calculateSubtotal();
   };
 
   const handleCheckout = async () => {
@@ -131,15 +171,13 @@ const POS: React.FC = () => {
       return;
     }
 
-    if (receivedAmount < calculateTotal()) {
-      setToastMessage('Uang yang diterima kurang');
-      setToastColor('danger');
-      setShowToast(true);
-      return;
-    }
-
     setLoading(true);
+
     try {
+      const subtotal = calculateSubtotal();
+      const discount = 0;
+      const total = subtotal - discount;
+
       const transactionDetails: TransactionDetail[] = cart.map((item) => ({
         trans_detail_product_varian_id: item.product_varian_id,
         trans_detail_qty: item.quantity,
@@ -147,27 +185,25 @@ const POS: React.FC = () => {
         trans_detail_subtotal: item.price * item.quantity,
       }));
 
+      // Generate a unique invoice number
       const invoice = `INV-${Date.now()}`;
-      const subtotal = calculateSubtotal();
-      const total = calculateTotal();
-      const refund = calculateChange();
-
+      
       const response = await createTransaction({
-        trans_user_id: 'usr-001', // Replace with actual user ID from auth
+        trans_user_id: localStorage.getItem('userId') || '1',
         trans_invoice: invoice,
         trans_qty_total: cart.reduce((sum, item) => sum + item.quantity, 0),
         trans_product_total: cart.length,
         trans_subtotal: subtotal,
-        trans_discount: 0,
+        trans_discount: discount,
         trans_total: total,
-        trans_received_total: receivedAmount,
-        trans_refund_total: refund,
+        trans_received_total: total,
+        trans_refund_total: 0,
         trans_status: 1,
         trans_detail: transactionDetails,
       });
 
       if (!response.error) {
-        setToastMessage('Transaksi berhasil!');
+        setToastMessage(`Transaksi berhasil! ${invoice}`);
         setToastColor('success');
         setShowToast(true);
         // Reset form
@@ -248,38 +284,61 @@ const POS: React.FC = () => {
 
             {/* Products Grid */}
             <div className="products-grid">
-              {filteredProducts.map((product) => (
-                <div key={product.id} className="product-item-card">
-                  <div className="product-image-placeholder">
-                    <IonIcon icon={cartOutline} />
-                  </div>
-                  <div className="product-info">
-                    <IonBadge className="category-badge">{product.category}</IonBadge>
-                    <h3 className="product-name">{product.name}</h3>
-                    <p className="product-code">{product.id}</p>
-                    
-                    {/* Product Variants */}
-                    <div className="product-variants">
-                      {product.variants.map((variant) => (
-                        <div key={variant.id} className="variant-row">
-                          <div className="variant-info">
-                            <span className="variant-name">{variant.name}</span>
-                            <span className="variant-price">Rp {variant.price.toLocaleString()}</span>
-                            <span className="variant-stock">(Stock: {variant.stock})</span>
-                          </div>
-                          <IonButton
-                            className="add-variant-btn"
-                            size="small"
-                            onClick={() => addToCart(product.id, product.name, variant)}
-                          >
-                            <IonIcon icon={addOutline} />
-                          </IonButton>
-                        </div>
-                      ))}
+              {filteredProducts.length === 0 ? (
+                <div className="empty-products">
+                  <IonText color="medium">
+                    <p>Tidak ada produk ditemukan</p>
+                  </IonText>
+                </div>
+              ) : (
+                filteredProducts.map((product) => (
+                  <div key={product.product_id} className="product-item-card">
+                    <div className="product-image-placeholder">
+                      <IonIcon icon={cartOutline} />
+                    </div>
+                    <div className="product-info">
+                      <IonBadge className="category-badge">
+                        {product.category?.category_name || 'Uncategorized'}
+                      </IonBadge>
+                      <h3 className="product-name">{product.product_name}</h3>
+                      <p className="product-code">{product.product_code}</p>
+                      
+                      {/* Product Variants */}
+                      <div className="product-variants">
+                        {product.variants && product.variants.length > 0 ? (
+                          product.variants
+                            .filter(v => v.product_varian_is_active)
+                            .map((variant) => (
+                              <div key={variant.product_varian_id} className="variant-row">
+                                <div className="variant-info">
+                                  <span className="variant-name">{variant.product_varian_name}</span>
+                                  <span className="variant-price">
+                                    Rp {variant.product_varian_price.toLocaleString()}
+                                  </span>
+                                  <span className="variant-stock">
+                                    (Stock: {variant.product_varian_stock})
+                                  </span>
+                                </div>
+                                <IonButton
+                                  className="add-variant-btn"
+                                  size="small"
+                                  onClick={() => addToCart(product.product_id, product.product_name, variant)}
+                                  disabled={variant.product_varian_stock < 1}
+                                >
+                                  <IonIcon icon={addOutline} />
+                                </IonButton>
+                              </div>
+                            ))
+                        ) : (
+                          <IonText color="medium">
+                            <p style={{ fontSize: '13px', margin: '8px 0' }}>Tidak ada varian tersedia</p>
+                          </IonText>
+                        )}
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                ))
+              )}
             </div>
           </div>
 

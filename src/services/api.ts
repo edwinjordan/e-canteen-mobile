@@ -54,6 +54,29 @@ export const removeFcmToken = (): void => {
 
 
 /**
+ * Decode JWT token and extract customer_id
+ */
+export const getCustomerIdFromToken = (): string | null => {
+  const token = getToken();
+  if (!token) return null;
+
+  try {
+    // JWT token format: header.payload.signature
+    const parts = token.split('.');
+    if (parts.length !== 3) return null;
+
+    // Decode the payload (second part)
+    const payload = JSON.parse(atob(parts[1]));
+
+    // Extract customer_id from payload
+    return payload.customer_id || payload.user_id || null;
+  } catch (error) {
+    console.error('Error decoding token:', error);
+    return null;
+  }
+};
+
+/**
  * Check if user is authenticated
  */
 export const isAuthenticated = (): boolean => {
